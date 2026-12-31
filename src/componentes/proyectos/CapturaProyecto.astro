@@ -1,0 +1,48 @@
+---
+// Imagen de un proyecto. Con dos o más, se alternan con un fundido suave (animaciones/alternarImagenes.ts).
+import { Image } from 'astro:assets';
+import type { Captura } from '@/tipos';
+
+interface Props {
+  imagenes?: Captura[];
+  textoSinImagen: string;
+}
+
+const { imagenes = [], textoSinImagen } = Astro.props;
+---
+
+{
+  imagenes.length > 0 ? (
+    <div
+      class="relative aspect-16/10 w-full overflow-hidden rounded-[3px] outline -outline-offset-1 outline-black/8"
+      data-alternar={imagenes.length > 1 ? '' : undefined}
+    >
+      {imagenes.map(({ archivo, alt }, i) => (
+        <Image
+          src={archivo}
+          alt={alt}
+          widths={[400, 720, 960]}
+          sizes="(min-width: 1024px) 350px, 90vw"
+          class="captura absolute inset-0 size-full object-cover object-top"
+          data-visible={i === 0 ? '' : undefined}
+        />
+      ))}
+    </div>
+  ) : (
+    <div class="cuadricula flex aspect-16/10 items-center justify-center rounded-[3px] text-xs text-piedra">{textoSinImagen}</div>
+  )
+}
+
+<style>
+  .captura {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.8s ease-in-out,
+      visibility 0.8s;
+  }
+  .captura[data-visible] {
+    opacity: 1;
+    visibility: visible;
+  }
+</style>

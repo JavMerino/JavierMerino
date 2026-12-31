@@ -1,0 +1,194 @@
+---
+// Mapa de puntos de América con pines, ciudades y la línea Piura-Guadalajara.
+// El dibujo pesa bastante, por eso se descarga aparte (public/mapa/america.svg) al acercarse a la sección.
+// Animaciones: zoom de país a ciudad, país activo en rojo, pines que laten y línea punteada en movimiento.
+import Icono from '@/componentes/base/Icono.astro';
+import FotoEmpresa from './FotoEmpresa.astro';
+import { ciudades, encuadres, pines, rutaRemota } from '@/datos/mapa';
+import type { Experiencia } from '@/tipos';
+
+interface Props {
+  fotos: Experiencia['foto'][];
+}
+
+const { fotos } = Astro.props;
+const { x, y, escala } = encuadres.america;
+---
+
+<div data-mapa data-vista="general" class="mapa" style={`--inversa:${1 / escala}`}>
+  <p class="flex items-center gap-1.5 text-[13px] text-piedra">
+    <Icono nombre="pin" tamano={14} />
+    <span aria-live="polite" class="font-medium text-tinta" data-ruta>América</span>
+  </p>
+  <div class="relative aspect-10/9 overflow-hidden">
+    <svg viewBox="0 0 1000 900" role="img" aria-label="Mapa de América que se acerca al lugar de cada experiencia" class="block size-full">
+      <defs>
+        {/* Tramas de puntos: gris para los países y roja para el país activo. */}
+        <pattern id="puntos-gris" width="11" height="11" patternUnits="userSpaceOnUse">
+          <circle cx="5.5" cy="5.5" r="2.6" fill="#A89D8C"></circle>
+        </pattern>
+        <pattern id="puntos-rojo" width="11" height="11" patternUnits="userSpaceOnUse">
+          <circle cx="5.5" cy="5.5" r="3.2" fill="#A0172C"></circle>
+        </pattern>
+      </defs>
+      <g data-mundo class="mundo" style={`transform:translate(${x}px, ${y}px) scale(${escala})`}>
+        <g data-capas class="capas"></g>
+        <path d={rutaRemota} class="linea" fill="none" stroke="#A0172C" stroke-width="2" stroke-dasharray="6 7"></path>
+        <g class="ciudades">
+          {
+            ciudades.map((ciudad) => (
+              <g transform={`translate(${ciudad.x} ${ciudad.y})`}>
+                <g class="tamano-fijo">
+                  <circle r="6" fill="#17130E" opacity=".35" />
+                  <text x="13" y="9" class="nombre-ciudad font-codigo text-[24px]">{ciudad.nombre}</text>
+                </g>
+              </g>
+            ))
+          }
+        </g>
+        {
+          pines.map(({ id, x, y, titulo, detalle, ancho, enVistaGeneral }) => (
+            <g transform={`translate(${x} ${y})`} class="pin" data-id={id} data-general={enVistaGeneral ? '' : undefined}>
+              <g class="tamano-fijo">
+                <circle r="40" class="latido fill-carmesi" />
+                <circle r="14" class="fill-carmesi" stroke="#fff" stroke-width="5" />
+                <g class="rotulo">
+                  <rect x="28" y="-46" width={ancho} height="92" rx="24" fill="#fff" fill-opacity=".92" stroke="#17130E" stroke-opacity=".12" stroke-width="2" />
+                  <text x="52" y="-6" class="fill-tinta text-[29px] font-semibold">{titulo}</text>
+                  <text x="52" y="28" class="fill-piedra text-[24px]">{detalle}</text>
+                </g>
+              </g>
+            </g>
+          ))
+        }
+      </g>
+    </svg>
+    {fotos.map((foto) => <FotoEmpresa {...foto} />)}
+  </div>
+</div>
+
+<style>
+  /* Viaje del mapa: mueve y amplía todo el dibujo con aceleración y frenado. */
+  .mundo {
+    transform-origin: 0 0;
+    transition: transform 1.1s var(--ease-viaje);
+  }
+  /* Contrarresta el zoom para que pines y textos no crezcan. */
+  .tamano-fijo {
+    scale: var(--inversa);
+    transition: scale 1.1s var(--ease-viaje);
+  }
+
+  /* Capas del dibujo (llegan de america.svg). */
+  .capas :global(path) {
+    fill: url(#puntos-gris);
+    stroke: var(--color-tinta);
+    stroke-opacity: 0.08;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    transition:
+      opacity 0.6s,
+      fill-opacity 0.6s,
+      stroke-opacity 0.6s;
+  }
+  .mapa[data-pais='peru'] .capas :global([data-capa='peru']),
+  .mapa[data-pais='mexico'] .capas :global([data-capa='mexico']) {
+    fill: url(#puntos-rojo);
+  }
+  .capas :global([data-capa='fronteras']) {
+    fill: none;
+    stroke-opacity: 0.25;
+  }
+  .mapa[data-vista='general'] .capas :global([data-capa='fronteras']) {
+    opacity: 0;
+  }
+
+  /* Región de Piura o Jalisco, resaltada cuando su país está activo. */
+  .capas :global(:is([data-capa='piura'], [data-capa='jalisco'])) {
+    fill: var(--color-carmesi);
+    fill-opacity: 0;
+    stroke: var(--color-carmesi);
+    stroke-opacity: 0;
+    stroke-width: 1.5;
+  }
+  .mapa[data-pais='peru'] .capas :global([data-capa='piura']),
+  .mapa[data-pais='mexico'] .capas :global([data-capa='jalisco']) {
+    fill-opacity: 0.2;
+  }
+  .mapa[data-vista='ciudad'][data-pais='peru'] .capas :global([data-capa='piura']),
+  .mapa[data-vista='ciudad'][data-pais='mexico'] .capas :global([data-capa='jalisco']) {
+    fill-opacity: 0.1;
+    stroke-opacity: 0.6;
+  }
+
+  /* Línea que une Piura con Guadalajara: solo en la vista general. */
+  .linea {
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.5s;
+    animation: fluir 1.2s linear infinite;
+  }
+  .mapa:not([data-vista='general']) .linea {
+    opacity: 0;
+  }
+  @keyframes fluir {
+    to {
+      stroke-dashoffset: -26;
+    }
+  }
+
+  /* Borde claro detrás de las letras para que se lean sobre los puntos rojos. */
+  .nombre-ciudad {
+    fill: var(--color-tinta);
+    stroke: var(--color-marfil);
+    stroke-width: 7;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .ciudades,
+  .pin,
+  .rotulo {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .mapa[data-vista='ciudad'] .ciudades,
+  .mapa[data-vista='general'] .pin[data-general],
+  .mapa[data-vista='general'] .pin[data-general] .rotulo,
+  .mapa[data-pin='piura'] .pin[data-id='piura'],
+  .mapa[data-pin='unp'] .pin[data-id='unp'],
+  .mapa[data-pin='guadalajara'] .pin[data-id='guadalajara'],
+  .mapa[data-vista='ciudad'] .rotulo {
+    opacity: 1;
+  }
+
+  /* Onda que late alrededor de cada pin. */
+  .latido {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: latir 2.4s ease-out infinite;
+  }
+  @keyframes latir {
+    from {
+      transform: scale(0.5);
+      opacity: 0.5;
+    }
+    to {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mundo,
+    .tamano-fijo {
+      transition: none;
+    }
+    .linea,
+    .latido {
+      animation: none;
+    }
+    .latido {
+      opacity: 0.25;
+    }
+  }
+</style>

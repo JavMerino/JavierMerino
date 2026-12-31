@@ -1,0 +1,45 @@
+---
+// Botón con enlace. Variantes: "primario" (rojo) y "borde" (transparente).
+// Animación: se levanta al pasar el mouse y se hunde un poco al presionarlo.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  variante?: 'primario' | 'borde';
+}
+
+const { variante = 'primario', class: clase, ...atributos } = Astro.props;
+const estilos = {
+  primario: 'bg-carmesi text-white',
+  borde: 'text-tinta ring-1 ring-inset ring-tinta/15',
+};
+---
+
+<a
+  {...atributos}
+  class:list={[
+    'boton inline-flex items-center gap-2 rounded-full px-3.5 py-[9px] text-sm font-medium',
+    estilos[variante],
+    clase,
+  ]}
+>
+  <slot />
+</a>
+
+<style>
+  .boton {
+    transition: transform 0.18s var(--ease-suave);
+  }
+  .boton:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .boton:hover:not(:active) {
+      transform: translateY(-2px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .boton {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+// Sección "De la idea. Al código.": cómo trabaja Javier, con filtros a la izquierda y el círculo a la derecha.
+// Con el filtro "Skills" (data-vista="skills") las habilidades reemplazan a los logos.
+import Antetitulo from '@/componentes/base/Antetitulo.astro';
+import TituloSeccion from '@/componentes/base/TituloSeccion.astro';
+import CirculoTecnologias from '@/componentes/herramientas/CirculoTecnologias.astro';
+import RuedaFiltros from '@/componentes/herramientas/RuedaFiltros.astro';
+---
+
+<section
+  aria-labelledby="titulo-herramientas"
+  class="contenedor grid grid-cols-1 items-center gap-16 py-28 max-sm:gap-8 lg:grid-cols-[1fr_1.1fr]"
+  data-herramientas
+>
+  <div>
+    <Antetitulo>Cómo trabajo</Antetitulo>
+    <TituloSeccion id="titulo-herramientas" lineas={['De la idea.', 'Al código']} class="mt-4.5 mb-6 text-[clamp(52px,7.2vw,104px)]" />
+    <p class="mb-7 max-w-[420px] text-[17px] leading-relaxed text-piedra">
+      Primero entiendo el problema y diseño la API. Luego construyo la interfaz encima, en web o en móvil, y la dejo
+      corriendo en un servidor. Estas son las herramientas que uso en cada parte.
+    </p>
+    <p class="mb-1 font-codigo text-[12.5px] text-piedra">Elige un área</p>
+    <RuedaFiltros />
+  </div>
+  <CirculoTecnologias />
+</section>
+
+<script>
+  import { iniciarFiltros } from '@/animaciones/filtroHerramientas';
+  document.querySelectorAll<HTMLElement>('[data-herramientas]').forEach(iniciarFiltros);
+</script>

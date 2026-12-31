@@ -1,0 +1,35 @@
+---
+// Sección 02, "Trayectoria": lista de experiencias a la izquierda y mapa a la derecha.
+// Al tocar una experiencia se abre su detalle y el mapa viaja a su ciudad.
+import Antetitulo from '@/componentes/base/Antetitulo.astro';
+import TituloSeccion from '@/componentes/base/TituloSeccion.astro';
+import ElementoExperiencia from '@/componentes/trayectoria/ElementoExperiencia.astro';
+import MapaAmerica from '@/componentes/trayectoria/MapaAmerica.astro';
+import { experiencias } from '@/datos/experiencias';
+---
+
+<section id="trayectoria" aria-labelledby="titulo-trayectoria" class="border-t border-linea bg-marfil" data-trayectoria>
+  <div class="contenedor py-24 lg:py-32">
+    <Antetitulo>02 / Trayectoria</Antetitulo>
+    <TituloSeccion
+      id="titulo-trayectoria"
+      lineas={['Paso', 'a paso']}
+      class="mt-4 mb-7 text-[clamp(52px,7.2vw,88px)] lg:mb-10"
+    />
+    <div class="grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+      {/* El alto mínimo evita que el resto de la página salte al abrir y cerrar. */}
+      <ol class="border-t border-linea lg:min-h-[550px]">
+        {experiencias.map((experiencia, i) => <ElementoExperiencia experiencia={experiencia} id={`experiencia-${i}`} />)}
+      </ol>
+      {/* Oculto en celular. Para volver a mostrarlo ahí, borra "max-sm:hidden". */}
+      <div class="max-lg:order-first max-sm:hidden">
+        <MapaAmerica fotos={experiencias.map(({ foto }) => foto)} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { iniciarTrayectoria } from '@/animaciones/trayectoria';
+  document.querySelectorAll<HTMLElement>('[data-trayectoria]').forEach(iniciarTrayectoria);
+</script>

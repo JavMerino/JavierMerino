@@ -1,0 +1,79 @@
+---
+// Pie de página oscuro: correo, ciudad, enlaces y el nombre gigante.
+import { perfil } from '@/datos/perfil';
+import { proyectos } from '@/datos/proyectos';
+import type { Enlace } from '@/tipos';
+
+const columnas: { titulo: string; enlaces: Enlace[] }[] = [
+  {
+    titulo: 'Proyectos',
+    enlaces: proyectos.map(({ nombre, demo, codigo }) => ({ texto: nombre, href: demo ?? codigo ?? '#proyectos' })),
+  },
+  {
+    titulo: 'Redes',
+    enlaces: [
+      { texto: 'LinkedIn', href: perfil.linkedin },
+      { texto: 'GitHub', href: perfil.github },
+    ],
+  },
+  {
+    titulo: 'Contacto',
+    enlaces: [
+      { texto: 'Correo', href: `mailto:${perfil.correo}` },
+      { texto: 'Currículum (PDF)', href: perfil.cv },
+    ],
+  },
+];
+const claseEnlace = 'transition-colors duration-200 hover:text-[#e5566b]';
+---
+
+<footer class="overflow-hidden bg-tinta pt-20 text-crema max-sm:pb-20 [--foco:var(--color-crema)]">
+  <div class="contenedor">
+    <div class="grid grid-cols-2 gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div class="max-lg:col-span-2">
+        <a
+          href={`mailto:${perfil.correo}`}
+          class:list={[claseEnlace, 'text-[clamp(20px,2.4vw,28px)] font-semibold tracking-[-0.02em]']}
+        >
+          {perfil.correo}
+        </a>
+        <p class="mt-2.5 text-[13px] text-ceniza">
+          {perfil.ciudad}, {perfil.pais}
+        </p>
+      </div>
+      {
+        columnas.map(({ titulo, enlaces }) => (
+          <div>
+            <p class="mb-3.5 font-codigo text-[11.5px] text-ceniza">{titulo}</p>
+            <ul class="flex flex-col gap-2 text-[14.5px]">
+              {enlaces.map(({ texto, href }) => (
+                <li>
+                  <a href={href} class:list={[claseEnlace, 'inline-block py-0.5']}>
+                    {texto}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    {/* textLength estira el nombre para que ocupe siempre todo el ancho. */}
+    <svg viewBox="0 0 1160 180" aria-hidden="true" class="mt-18 block w-full overflow-visible">
+      <text
+        x="0"
+        y="158"
+        textLength="1160"
+        lengthAdjust="spacingAndGlyphs"
+        class="titular fill-crema"
+        style="font-size:200px"
+      >{perfil.nombre}<tspan class="fill-carmesi">.</tspan></text>
+    </svg>
+
+    <div class="flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-white/10 pt-5 pb-7 text-[12.5px] text-ceniza">
+      <span>© {new Date().getFullYear()} {perfil.nombre}</span>
+      <span>Hecho con Astro y desplegado en mi propio servidor</span>
+    </div>
+  </div>
+</footer>

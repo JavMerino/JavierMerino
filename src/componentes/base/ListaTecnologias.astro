@@ -1,0 +1,25 @@
+---
+// Lista de etiquetas con logo y nombre. La usan las tarjetas de proyecto y la trayectoria.
+import type { IdLogo } from '@/tipos';
+import { nombreTecnologia } from '@/datos/tecnologias';
+import LogoTecnologia from './LogoTecnologia.astro';
+
+interface Props {
+  tecnologias: IdLogo[];
+  variante?: 'crema' | 'blanco';
+}
+
+const { tecnologias, variante = 'crema' } = Astro.props;
+const fondo = variante === 'crema' ? 'bg-crema' : 'bg-white ring-1 ring-linea';
+---
+
+<ul class="flex flex-wrap gap-1.5" aria-label="Tecnologías usadas">
+  {
+    tecnologias.map((id) => (
+      <li class:list={['inline-flex items-center gap-1.5 rounded-full px-2.5 py-[5px] text-[12.5px] leading-tight text-tinta', fondo]}>
+        <LogoTecnologia id={id} />
+        {nombreTecnologia(id)}
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,102 @@
+---
+// Una fila de la trayectoria: fechas, puesto y lugar. Al activarse despliega logros y tecnologías.
+// Animación: el contenido se abre hacia abajo, el "+" gira a "x" y la fecha se pone roja.
+import Icono from '@/componentes/base/Icono.astro';
+import ListaTecnologias from '@/componentes/base/ListaTecnologias.astro';
+import type { Experiencia } from '@/tipos';
+
+interface Props {
+  experiencia: Experiencia;
+  id: string;
+}
+
+const { experiencia, id } = Astro.props;
+const { fechas, puesto, lugar, logros, tecnologias, mapa } = experiencia;
+---
+
+<li class="experiencia border-b border-linea" data-experiencia={JSON.stringify(mapa)}>
+  <h3>
+    <button
+      type="button"
+      aria-expanded="false"
+      aria-controls={id}
+      class="grid w-full grid-cols-[1fr_auto] items-center gap-x-4.5 px-1.5 py-4 text-left sm:grid-cols-[170px_1fr_auto]"
+    >
+      <span class="fecha condensada text-[19px] leading-tight max-sm:col-start-1">{fechas}</span>
+      <span class="max-sm:col-start-1">
+        <span class="block text-[17px] leading-snug font-semibold">{puesto}</span>
+        <span class="block text-[13.5px] leading-snug text-piedra">{lugar}</span>
+      </span>
+      <span class="inline-flex size-[34px] items-center justify-center rounded-full text-carmesi ring-1 ring-tinta/15 ring-inset max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1">
+        <Icono nombre="mas" tamano={15} class="signo" />
+      </span>
+    </button>
+  </h3>
+  <div id={id} class="panel">
+    <div class="overflow-hidden">
+      <div class="contenido pb-5 pl-1.5 sm:pr-[52px] sm:pl-[194px]">
+        <ul class="mb-3 text-sm leading-normal text-[#3a342b]">
+          {
+            logros.map((logro) => (
+              <li class="relative mb-[5px] pl-4 before:absolute before:top-2 before:left-0 before:size-1.5 before:rounded-full before:bg-carmesi">
+                {logro}
+              </li>
+            ))
+          }
+        </ul>
+        <ListaTecnologias tecnologias={tecnologias} variante="blanco" />
+      </div>
+    </div>
+  </div>
+</li>
+
+<style>
+  .fecha {
+    color: var(--color-piedra);
+    transition: color 0.35s;
+  }
+  .experiencia :global(.signo) {
+    transition: transform 0.3s var(--ease-suave);
+  }
+
+  /* Animar las filas de la grilla de 0 a 1 permite abrir hasta la altura real del texto. */
+  :global(.con-js) .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.35s var(--ease-suave),
+      visibility 0.35s;
+  }
+  :global(.con-js) .contenido {
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity 0.45s 0.12s,
+      translate 0.45s 0.12s;
+  }
+
+  .experiencia[data-activa] .fecha {
+    color: var(--color-carmesi);
+  }
+  .experiencia[data-activa] :global(.signo) {
+    transform: rotate(45deg);
+  }
+  :global(.con-js) .experiencia[data-activa] .panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  :global(.con-js) .experiencia[data-activa] .contenido {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fecha,
+    .experiencia :global(.signo),
+    :global(.con-js) .panel,
+    :global(.con-js) .contenido {
+      transition: none;
+    }
+  }
+</style>

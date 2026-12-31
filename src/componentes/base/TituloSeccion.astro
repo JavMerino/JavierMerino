@@ -1,0 +1,24 @@
+---
+// Título grande de sección con el punto rojo final. Cada línea del arreglo va en su renglón.
+interface Props {
+  id?: string;
+  lineas: string[];
+  tono?: 'oscuro' | 'claro';
+  /** "p" sirve para copias decorativas que no deben contar como título. */
+  etiqueta?: 'h2' | 'p';
+  class?: string;
+}
+
+const { id, lineas, tono = 'oscuro', etiqueta: Etiqueta = 'h2', class: clase = 'text-[clamp(52px,7.2vw,104px)]' } = Astro.props;
+---
+
+<Etiqueta id={id} class:list={['titular', tono === 'claro' ? 'text-white' : 'text-tinta', clase]}>
+  {
+    lineas.map((linea, i) => (
+      <span class="block">
+        {linea}
+        {i === lineas.length - 1 && <span class:list={[tono === 'oscuro' && 'text-carmesi']}>.</span>}
+      </span>
+    ))
+  }
+</Etiqueta>

@@ -1,0 +1,22 @@
+---
+// Sección 03, "Certificaciones": título y carrusel curvo de certificados.
+import Antetitulo from '@/componentes/base/Antetitulo.astro';
+import TituloSeccion from '@/componentes/base/TituloSeccion.astro';
+import CarruselCurvo from '@/componentes/certificaciones/CarruselCurvo.astro';
+import { certificaciones } from '@/datos/certificaciones';
+---
+
+<section id="certificaciones" aria-labelledby="titulo-certificaciones" class="overflow-hidden border-t border-linea bg-crema">
+  <div class="contenedor pt-24 pb-6 lg:pt-36 lg:pb-10">
+    <div class="mb-14 grid items-end gap-x-10 gap-y-6 lg:mb-18 lg:grid-cols-[1fr_360px]">
+      <div>
+        <Antetitulo>03 / Certificaciones</Antetitulo>
+        <TituloSeccion id="titulo-certificaciones" lineas={['Siempre', 'aprendiendo']} class="mt-4.5 text-[clamp(52px,7.2vw,104px)]" />
+      </div>
+      <p class="max-w-[420px] text-[15.5px] leading-relaxed text-piedra">
+        Mi título, cursos y eventos que respaldan lo que hago.
+      </p>
+    </div>
+    <CarruselCurvo certificaciones={certificaciones} />
+  </div>
+</section>

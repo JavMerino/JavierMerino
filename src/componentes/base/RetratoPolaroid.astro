@@ -1,0 +1,168 @@
+---
+// Foto tipo polaroid de Javier. Aparece en el inicio.
+// Animación: empieza como boceto a lápiz y una brocha la colorea de lado a lado; se repite cada 9 s.
+import { getImage } from 'astro:assets';
+import boceto from '@/recursos/imagenes/retrato-boceto.jpg';
+import color from '@/recursos/imagenes/retrato-color.jpg';
+import { perfil } from '@/datos/perfil';
+
+interface Props {
+  /** Identificador único: evita que dos retratos compartan la misma máscara. */
+  id: string;
+  archivo: string;
+  ancho: number;
+  proporcion: string;
+  inclinacion: number;
+}
+
+const { id, archivo, ancho, proporcion, inclinacion } = Astro.props;
+const [imagenBoceto, imagenColor] = await Promise.all([
+  getImage({ src: boceto, format: 'webp', quality: 82 }),
+  getImage({ src: color, format: 'webp', quality: 82 }),
+]);
+
+// Recorrido de la brocha en zigzag, de arriba hacia abajo.
+const trazo =
+  'M-30 20 ' +
+  [0, 1, 2, 3]
+    .map((n) => {
+      const y = n * 172;
+      return `L590 ${y + 42} Q630 ${y + 63} 590 ${y + 106} L-30 ${y + 128} Q-70 ${y + 149} -30 ${y + 192}`;
+    })
+    .join(' ') +
+  ' L590 730';
+---
+
+<figure
+  class="polaroid bg-white px-3.5 pt-3.5 shadow-[0_1px_2px_rgb(23_19_14/.08),0_24px_48px_-24px_rgb(23_19_14/.45)]"
+  style={`width:${ancho}px;--inclinacion:${inclinacion}deg`}
+>
+  <div class="overflow-hidden bg-marfil" style={`aspect-ratio:${proporcion}`}>
+    <svg
+      viewBox="0 0 560 548"
+      role="img"
+      aria-label={`Retrato de ${perfil.nombre}`}
+      preserveAspectRatio="xMidYMin slice"
+      class="block size-full"
+    >
+      <defs>
+        {/* Deforma el borde del trazo para que parezca de cerdas. */}
+        <filter id={`cerdas-${id}`} x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="2" seed="7"></feTurbulence>
+          <feDisplacementMap in="SourceGraphic" scale="38"></feDisplacementMap>
+        </filter>
+        {/* La foto a color solo se ve por donde ya pasó la brocha. */}
+        <mask id={`pintura-${id}`} maskUnits="userSpaceOnUse" x="-60" y="-60" width="680" height="860">
+          <path
+            class="trazo"
+            pathLength="1"
+            d={trazo}
+            fill="none"
+            stroke="#fff"
+            stroke-width="120"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            filter={`url(#cerdas-${id})`}></path>
+          <rect class="relleno" x="-60" y="-60" width="680" height="860" fill="#fff"></rect>
+        </mask>
+      </defs>
+      <image href={imagenBoceto.src} width="560" height="724"></image>
+      <image class="color" href={imagenColor.src} width="560" height="724" mask={`url(#pintura-${id})`}></image>
+    </svg>
+  </div>
+  <figcaption class="flex justify-between px-0.5 pt-3 pb-3.5 font-codigo text-xs text-piedra">
+    <span>{archivo}</span>
+    <span class="text-carmesi">{new Date().getFullYear()}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .polaroid {
+    max-width: 100%;
+    rotate: var(--inclinacion);
+    animation: caer 0.9s 0.35s var(--ease-suave) both;
+  }
+
+  /* La foto cae desde arriba y se acomoda inclinada. */
+  @keyframes caer {
+    from {
+      opacity: 0;
+      translate: 0 -24px;
+      rotate: -8deg;
+    }
+  }
+
+  /* 1. La brocha recorre el zigzag. */
+  .trazo {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: recorrer 9s linear infinite;
+  }
+  @keyframes recorrer {
+    0%,
+    12% {
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.45, 0.05, 0.4, 1);
+    }
+    50%,
+    94% {
+      stroke-dashoffset: 0;
+    }
+    96%,
+    100% {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  /* 2. Al terminar se cubre todo, para que no quede ningún hueco sin color. */
+  .relleno {
+    opacity: 0;
+    animation: cubrir 9s linear infinite;
+  }
+  @keyframes cubrir {
+    0%,
+    46% {
+      opacity: 0;
+    }
+    56%,
+    94% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* 3. El color se desvanece y vuelve el boceto. */
+  .color {
+    animation: desvanecer 9s linear infinite;
+  }
+  @keyframes desvanecer {
+    0%,
+    86% {
+      opacity: 1;
+    }
+    93%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Espera a que termine la pantalla de inicio. */
+  :global(html[data-intro='activa']) :is(.polaroid, .trazo, .relleno, .color) {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .polaroid,
+    .trazo,
+    .relleno,
+    .color {
+      animation: none;
+    }
+    .relleno {
+      opacity: 1;
+    }
+  }
+</style>

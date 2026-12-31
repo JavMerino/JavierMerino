@@ -1,0 +1,55 @@
+---
+// Foto del lugar de trabajo o estudio, en la esquina del mapa, con su logo encima. Si solo hay logo, se muestra el logo.
+// Animación: aparece subiendo un poco cuando su experiencia está activa.
+import { Image } from 'astro:assets';
+import type { Experiencia } from '@/tipos';
+
+type Props = Experiencia['foto'];
+
+const { archivo, logo, empresa, pie } = Astro.props;
+const marco = 'h-[clamp(84px,15svh,128px)] w-full rounded-[14px] shadow-[0_14px_30px_-18px_rgb(23_19_14/.4)] ring-1 ring-tinta/14';
+---
+
+<figure class="foto pointer-events-none absolute bottom-4.5 left-4.5 w-[200px] max-sm:bottom-2 max-sm:left-2 max-sm:w-[132px]" data-foto>
+  {
+    archivo && (
+      <div class="relative">
+        <Image src={archivo} alt={empresa} width={600} class:list={[marco, 'object-cover']} />
+        {logo && <Image src={logo} alt="" width={88} height={88} class="absolute -top-3 -right-3 size-11 rounded-full bg-white object-contain p-1 shadow-sm ring-1 ring-tinta/14" />}
+      </div>
+    )
+  }
+  {!archivo && logo && <Image src={logo} alt={`Logo de ${empresa}`} class="size-[112px] rounded-[14px] shadow-[0_14px_30px_-18px_rgb(23_19_14/.4)] ring-1 ring-tinta/14" />}
+  {!archivo && !logo && <div class:list={[marco, 'sin-foto flex items-center justify-center p-3 text-center text-xs text-piedra']}>Foto de {empresa}</div>}
+  <figcaption class="mt-2 w-fit rounded-md bg-marfil/90 px-1.5 py-0.5 font-codigo text-[11px] text-piedra">{pie}</figcaption>
+</figure>
+
+<style>
+  .sin-foto {
+    background:
+      repeating-linear-gradient(135deg, rgb(23 19 14 / 0.05) 0 8px, rgb(23 19 14 / 0.02) 8px 16px),
+      rgb(251 248 242 / 0.9);
+  }
+  .foto {
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 12px;
+    transition:
+      opacity 0.3s,
+      translate 0.3s,
+      visibility 0.3s;
+  }
+  .foto[data-visible] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-duration: 0.5s;
+    transition-delay: 0.5s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .foto,
+    .foto[data-visible] {
+      transition: none;
+    }
+  }
+</style>

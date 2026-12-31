@@ -1,0 +1,55 @@
+---
+// Fondo rojo de Proyectos, pintado con brochazos horizontales uno tras otro.
+// Se activa cuando la sección recibe data-pintado (lo pone Proyectos.astro).
+const brochazos = [40, 150, 260, 370, 480, 590, 690, 790];
+---
+
+<svg aria-hidden="true" viewBox="0 0 1000 800" preserveAspectRatio="none" class="absolute inset-0 block size-full">
+  <defs>
+    <filter id="cerdas-fondo" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.003 0.06" numOctaves="2" seed="9"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale="46"></feDisplacementMap>
+    </filter>
+    <mask id="pintura-fondo" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="1000">
+      <g filter="url(#cerdas-fondo)">
+        {
+          brochazos.map((y, i) => (
+            <path
+              class="brochazo"
+              style={`--i:${i}`}
+              pathLength="1"
+              d={`M-80 ${y} C250 ${y - 14} 700 ${y + 16} 1080 ${y - 6}`}
+              fill="none"
+              stroke="#fff"
+              stroke-width={i === brochazos.length - 1 ? 170 : 150}
+              stroke-linecap="round"
+            />
+          ))
+        }
+      </g>
+    </mask>
+  </defs>
+  <rect x="-50" y="-50" width="1100" height="900" class="fill-carmesi" mask="url(#pintura-fondo)"></rect>
+</svg>
+
+<style>
+  /* Cada brochazo se dibuja de izquierda a derecha, con 0.09 s de diferencia. */
+  :global(.con-js) .brochazo {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  :global(.con-js [data-pintado]) .brochazo {
+    animation: brochazo 0.75s calc(var(--i) * 0.09s) cubic-bezier(0.6, 0.1, 0.3, 1) forwards;
+  }
+  @keyframes brochazo {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.con-js) .brochazo {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+// Dibuja una sola vez, oculto, cada logo de tecnología. LogoTecnologia los reutiliza con <use>.
+import logos from '@/datos/logos.json';
+---
+
+<svg aria-hidden="true" width="0" height="0" class="absolute">
+  {
+    Object.entries(logos).map(([id, logo]) => (
+      <symbol id={`logo-${id}`} viewBox={logo.vista} set:html={logo.contenido} />
+    ))
+  }
+</svg>

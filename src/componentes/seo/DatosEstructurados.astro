@@ -1,0 +1,41 @@
+---
+// Datos estructurados (JSON-LD): le explican a Google quién es Javier y qué sabe hacer.
+import { perfil } from '@/datos/perfil';
+import { seo } from '@/datos/seo';
+import { tecnologias } from '@/datos/tecnologias';
+
+const url = new URL('/', Astro.site).href;
+const datos = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${url}#sitio`, url, name: perfil.nombre, inLanguage: seo.idioma },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${url}#pagina`,
+      url,
+      name: seo.titulo,
+      description: seo.descripcion,
+      inLanguage: seo.idioma,
+      isPartOf: { '@id': `${url}#sitio` },
+      mainEntity: { '@id': `${url}#persona` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${url}#persona`,
+      name: perfil.nombre,
+      alternateName: perfil.nombreCompleto,
+      jobTitle: perfil.puesto,
+      description: perfil.resumen,
+      url,
+      email: `mailto:${perfil.correo}`,
+      sameAs: [perfil.linkedin, perfil.github],
+      address: { '@type': 'PostalAddress', addressLocality: perfil.ciudad, addressCountry: 'PE' },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: perfil.universidad },
+      knowsAbout: tecnologias.map(({ nombre }) => nombre),
+      knowsLanguage: ['es', 'en'],
+    },
+  ],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(datos)} />

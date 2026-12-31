@@ -1,0 +1,60 @@
+---
+// Sección 0, "Inicio": palabras gigantes, presentación, retrato y tres datos destacados.
+// Crece hasta llenar el alto libre y centra su contenido.
+import Antetitulo from '@/componentes/base/Antetitulo.astro';
+import Boton from '@/componentes/base/Boton.astro';
+import Icono from '@/componentes/base/Icono.astro';
+import RetratoPolaroid from '@/componentes/base/RetratoPolaroid.astro';
+import PalabrasPincel from '@/componentes/inicio/PalabrasPincel.astro';
+import { datosDestacados, palabrasInicio, perfil } from '@/datos/perfil';
+---
+
+<section id="inicio" class="contenedor flex w-full grow flex-col justify-center pt-34 pb-14 max-sm:pt-16 lg:[@media(max-height:860px)]:pt-28 lg:[@media(max-height:860px)]:pb-8">
+  {/* En pantallas anchas la palabra sobresale hasta 36 px por lado del resto del contenido. */}
+  <h1 class="lg:mx-[clamp(-36px,620px-50vw,0px)]">
+    <span class="sr-only">Portafolio de {perfil.nombre}, {perfil.puesto.toLowerCase()}</span>
+    <PalabrasPincel palabras={palabrasInicio} />
+  </h1>
+
+  <div class="mt-2 grid items-end gap-10 max-lg:mt-10 sm:grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr]">
+    <div class="pb-2">
+      <Antetitulo>{perfil.puesto}</Antetitulo>
+      <p class="titular mt-3.5 mb-4.5 text-[clamp(84px,9vw,120px)] leading-[0.84]">
+        {perfil.nombreCorto}<span class="text-carmesi">.</span>
+      </p>
+      <p class="mb-7 max-w-[360px] text-[17px] leading-[1.55] text-piedra">{perfil.resumen}</p>
+      <div class="flex flex-wrap gap-2.5">
+        <Boton href="#proyectos" class="gap-3 py-2 pr-2 pl-5 text-[15px]">
+          Ver proyectos
+          <span class="inline-flex size-8 items-center justify-center rounded-full bg-white text-carmesi">
+            <Icono nombre="derecha" />
+          </span>
+        </Boton>
+        <Boton href={perfil.cv} download variante="borde" class="min-h-12 px-5 text-[15px] whitespace-nowrap">
+          Descargar CV
+          <Icono nombre="descargar" />
+        </Boton>
+      </div>
+    </div>
+
+    <div class="relative z-2 justify-self-center lg:-mt-32">
+      <RetratoPolaroid id="inicio" archivo="javier.png" ancho={300} proporcion="272 / 266" inclinacion={-3} />
+    </div>
+
+    <ul class="flex flex-col gap-5 pb-3 max-lg:col-span-full max-lg:flex-row max-lg:flex-wrap max-lg:gap-x-10 lg:justify-self-end">
+      {
+        datosDestacados.map(({ titulo, detalle }) => (
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 inline-flex size-[26px] shrink-0 items-center justify-center rounded-full text-carmesi ring-1 ring-linea ring-inset">
+              <Icono nombre="check" tamano={12} grosor={2.4} />
+            </span>
+            <span>
+              <span class="condensada block text-2xl leading-none">{titulo}</span>
+              <span class="text-[13px] text-piedra">{detalle}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

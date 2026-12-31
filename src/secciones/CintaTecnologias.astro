@@ -1,0 +1,52 @@
+---
+// Cinta de tecnologías que se desplaza sin fin debajo del inicio.
+// Animación: la lista va duplicada y se mueve justo la mitad, así el bucle no se nota. Se pausa con el mouse.
+import LogoTecnologia from '@/componentes/base/LogoTecnologia.astro';
+import { nombreTecnologia, tecnologiasCinta } from '@/datos/tecnologias';
+---
+
+<section aria-label="Tecnologías con las que trabajo" class="cinta overflow-hidden border-y border-linea bg-marfil py-[22px]">
+  <div class="pista flex w-max">
+    {
+      [false, true].map((esCopia) => (
+        <ul class:list={['flex shrink-0 gap-7 pr-7', esCopia && 'copia']} aria-hidden={esCopia ? 'true' : undefined}>
+          {tecnologiasCinta.map((id) => (
+            <li class="condensada inline-flex items-center gap-3 text-[34px] leading-tight whitespace-nowrap">
+              <LogoTecnologia id={id} tamano={28} />
+              {nombreTecnologia(id)}
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .pista {
+    animation: deslizar 38s linear infinite;
+  }
+  .cinta:hover .pista {
+    animation-play-state: paused;
+  }
+  @keyframes deslizar {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Con menos movimiento: sin copia ni desplazamiento, en varias filas. */
+  @media (prefers-reduced-motion: reduce) {
+    .pista {
+      width: auto;
+      animation: none;
+    }
+    .pista ul {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .copia {
+      display: none;
+    }
+  }
+</style>

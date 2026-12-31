@@ -1,0 +1,13 @@
+---
+// Muestra el logo de una tecnología del catálogo (CatalogoLogos.astro).
+import type { IdLogo } from '@/tipos';
+
+interface Props {
+  id: IdLogo;
+  tamano?: number;
+}
+
+const { id, tamano = 14 } = Astro.props;
+---
+
+<svg width={tamano} height={tamano} aria-hidden="true" class="shrink-0"><use href={`#logo-${id}`}></use></svg>

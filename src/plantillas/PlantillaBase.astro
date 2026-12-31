@@ -1,0 +1,49 @@
+---
+// Esqueleto HTML de todas las páginas: <head> con SEO y fuentes, y el <body>.
+import { Font } from 'astro:assets';
+import type { ComponentProps } from 'astro/types';
+import DatosEstructurados from '@/componentes/seo/DatosEstructurados.astro';
+import MetaDatos from '@/componentes/seo/MetaDatos.astro';
+import { seo } from '@/datos/seo';
+import '@/estilos/global.css';
+
+type Props = ComponentProps<typeof MetaDatos> & {
+  /** Muestra la pantalla de partículas al entrar. */
+  conIntro?: boolean;
+};
+
+const { conIntro = false, ...metaDatos } = Astro.props;
+---
+
+<!doctype html>
+<html lang={seo.idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={seo.colorTema} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--fuente-titular" preload />
+    <Font cssVariable="--fuente-texto" preload={[{ weight: '400' }]} />
+    <Font cssVariable="--fuente-condensada" />
+    <Font cssVariable="--fuente-codigo" />
+    <MetaDatos {...metaDatos} />
+    <DatosEstructurados />
+    {/* Corre antes de pintar la página: marca que hay JavaScript y si toca mostrar la intro.
+        Sin JavaScript no se marca nada y todo el contenido queda visible. */}
+    <script is:inline define:vars={{ conIntro }}>
+      const raiz = document.documentElement;
+      raiz.classList.add('con-js');
+      const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (conIntro && !menosMovimiento && !location.hash) raiz.dataset.intro = 'activa';
+    </script>
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="sr-only z-60 rounded-full bg-tinta px-4 py-2 text-crema focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+    >
+      Saltar al contenido
+    </a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,64 @@
+---
+// Menú flotante, centrado y fijo arriba. En celular va abajo, difumina lo que tiene detrás y "Descargar CV" pasa a "CV".
+// Animación: sale de la pantalla al bajar por la página y vuelve al subir (menuFlotante.ts).
+import Boton from '@/componentes/base/Boton.astro';
+import { enlacesMenu, perfil } from '@/datos/perfil';
+
+const visibilidad = { tablet: 'max-sm:hidden', escritorio: 'max-lg:hidden' };
+---
+
+<nav
+  aria-label="Principal"
+  data-menu
+  class="menu fixed top-[18px] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 max-sm:gap-0 rounded-full bg-tinta/92 p-1.5 max-sm:top-auto max-sm:bottom-4 max-sm:bg-tinta/70 max-sm:ring-1 max-sm:ring-white/15 max-sm:backdrop-blur-lg shadow-[0_16px_32px_-12px_rgb(23_19_14/.5)] [--foco:var(--color-crema)]"
+>
+  {
+    enlacesMenu.map(({ texto, textoCorto, href, desde }) => (
+      <a
+        href={href}
+        class:list={[
+          'rounded-full px-1.5 py-[9px] text-[clamp(11px,3.3vw,13px)] whitespace-nowrap text-white/75 max-sm:text-white transition-colors duration-200 hover:bg-white/10 hover:text-white sm:px-3.5 sm:text-[13.5px]',
+          desde && visibilidad[desde],
+        ]}
+      >
+        {textoCorto ? (
+          <>
+            <span class="sm:hidden">{textoCorto}</span>
+            <span class="max-sm:hidden">{texto}</span>
+          </>
+        ) : (
+          texto
+        )}
+      </a>
+    ))
+  }
+  <Boton href={perfil.cv} download class="gap-1 px-3 sm:px-4 text-[13.5px] whitespace-nowrap sm:ml-1">
+    <span class="max-sm:sr-only">Descargar</span> CV
+  </Boton>
+</nav>
+
+<style>
+  .menu {
+    transition: translate 280ms var(--ease-suave);
+  }
+  /* Si se llega al menú con el teclado, reaparece para que se vea el enlace elegido. */
+  .menu[data-oculto]:not(:has(:focus-visible)) {
+    translate: -50% calc(-100% - 60px);
+  }
+  /* En celular está abajo, así que sale hacia abajo. */
+  @media (max-width: 39.99rem) {
+    .menu[data-oculto]:not(:has(:focus-visible)) {
+      translate: -50% calc(100% + 60px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { iniciarMenu } from '@/animaciones/menuFlotante';
+  document.querySelectorAll<HTMLElement>('[data-menu]').forEach(iniciarMenu);
+</script>

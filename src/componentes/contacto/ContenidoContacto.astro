@@ -1,0 +1,69 @@
+---
+// Contenido de Contacto: título a todo el ancho y, debajo, texto y enlaces. Se usa dos veces, una normal y otra en blanco,
+// porque el círculo rojo va descubriendo la versión blanca encima de la normal.
+import { mostrarSobreMi } from '@/datos/sobreMi';
+import Antetitulo from '@/componentes/base/Antetitulo.astro';
+import Icono, { type NombreIcono } from '@/componentes/base/Icono.astro';
+import TituloSeccion from '@/componentes/base/TituloSeccion.astro';
+import { perfil } from '@/datos/perfil';
+
+interface Props {
+  tono?: 'oscuro' | 'claro';
+}
+
+const { tono = 'oscuro' } = Astro.props;
+const claro = tono === 'claro';
+const sinProtocolo = (url: string) => url.replace('https://', '');
+
+const enlaces: { icono: NombreIcono; titulo: string; texto: string; href: string; descarga?: boolean }[] = [
+  { icono: 'correo', titulo: 'Correo', texto: perfil.correo, href: `mailto:${perfil.correo}` },
+  { icono: 'linkedin', titulo: 'LinkedIn', texto: sinProtocolo(perfil.linkedin).replace('linkedin.com/', ''), href: perfil.linkedin },
+  { icono: 'github', titulo: 'GitHub', texto: sinProtocolo(perfil.github), href: perfil.github },
+  { icono: 'descargar', titulo: 'Currículum', texto: 'Descargar CV en PDF', href: perfil.cv, descarga: true },
+];
+const linea = claro ? 'border-white/22' : 'border-linea';
+const secundario = claro ? 'text-white/85' : 'text-piedra';
+
+// La numeración sigue el orden visible: es 04 mientras "Sobre mí" esté oculta y 05 cuando se muestre.
+const numero = mostrarSobreMi ? '05' : '04';
+---
+
+<div class:list={['contenedor py-28 lg:py-32', claro ? 'text-white' : 'text-tinta']}>
+  <Antetitulo tono={tono}>{numero} / Tu próximo proyecto</Antetitulo>
+  {/* El tamaño crece con la pantalla para que "algo útil juntos." llene el ancho en una sola línea. */}
+  <TituloSeccion
+    id={claro ? undefined : 'titulo-contacto'}
+    etiqueta={claro ? 'p' : 'h2'}
+    lineas={['Construyamos', 'algo útil juntos']}
+    tono={tono}
+    class="mt-4.5 mb-12 text-[clamp(32px,10.8vw,143px)] whitespace-nowrap lg:mb-16"
+  />
+
+  <div class="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
+    <p class:list={['max-w-[440px] text-[17px] leading-relaxed lg:text-[19px]', secundario]}>
+      Busco mi primer puesto junior, en Piura, remoto o con reubicación. Si tienes un equipo o un proyecto donde pueda aportar, escríbeme.
+    </p>
+
+    <ul class:list={['border-t', linea]}>
+      {
+        enlaces.map(({ icono, titulo, texto, href, descarga }) => (
+          <li>
+            <a href={href} download={descarga} class:list={['group grid grid-cols-[44px_1fr_auto] items-center gap-4 border-b px-1 py-4', linea]}>
+              <span class="inline-flex size-11 items-center justify-center rounded-full bg-white text-carmesi ring-1 ring-linea ring-inset">
+                <Icono nombre={icono} tamano={20} grosor={1.7} />
+              </span>
+              <span class="min-w-0">
+                <span class:list={['block font-codigo text-[11.5px]', secundario]}>{titulo}</span>
+                <span class="block text-[15.5px] font-medium break-words">{texto}</span>
+              </span>
+              <Icono
+                nombre="externo"
+                class={`transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none ${secundario}`}
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+---
+// Tarjeta de un certificado: imagen, sello, año, nombre, entidad y enlace a la credencial.
+import { Image } from 'astro:assets';
+import Icono from '@/componentes/base/Icono.astro';
+import type { Certificacion } from '@/tipos';
+
+interface Props {
+  certificacion: Certificacion;
+}
+
+const { nombre, entidad, anio, imagen, tipoImagen = 'documento', credencial } = Astro.props.certificacion;
+---
+
+<article class="rounded-[18px] bg-white px-4 pt-4 pb-5.5 shadow-[0_0_0_1px_rgb(23_19_14/.06),0_30px_50px_-30px_rgb(23_19_14/.45)]">
+  {
+    imagen ? (
+      <Image src={imagen} alt={tipoImagen === 'logo' ? `Escudo de ${entidad}` : `Certificado: ${nombre}`} width={616} class:list={['aspect-4/3 w-full rounded-[10px] ring-1 ring-linea', tipoImagen === 'logo' ? 'bg-marfil object-contain p-6' : 'object-cover']} />
+    ) : (
+      <div class="relative flex aspect-4/3 items-center justify-center rounded-[10px] bg-marfil text-[12.5px] text-piedra ring-1 ring-linea before:absolute before:inset-3 before:rounded before:ring-1 before:ring-linea">
+        Imagen del certificado
+      </div>
+    )
+  }
+  <div class="mt-4 flex items-center justify-between">
+    <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <path
+        d="M24 3l4.6 3.4 5.7-.3 2 5.4 4.8 3-1.5 5.5 1.5 5.5-4.8 3-2 5.4-5.7-.3L24 41l-4.6-3.4-5.7.3-2-5.4-4.8-3 1.5-5.5L6.9 18.5l4.8-3 2-5.4 5.7.3Z"
+        class="fill-carmesi"></path>
+      <path d="m17 22.5 5 5 9-10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <span class="font-codigo text-xs text-piedra">{anio}</span>
+  </div>
+  <h3 class="mt-3 mb-1 text-lg leading-snug font-semibold">{nombre}</h3>
+  <p class="text-sm text-piedra">{entidad}</p>
+  {
+    credencial && (
+      <a href={credencial} target="_blank" rel="noopener" class="mt-3.5 inline-flex items-center gap-1.5 border-b border-current pb-0.5 text-sm font-medium text-carmesi">
+        Ver credencial <Icono nombre="externo" />
+      </a>
+    )
+  }
+</article>

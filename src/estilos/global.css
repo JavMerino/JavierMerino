@@ -1,0 +1,107 @@
+/* Estilos globales: colores, fuentes, curvas de animación y reglas base.
+   Las animaciones propias de cada pieza están en el <style> de su componente. */
+@import 'tailwindcss';
+
+/* Colores y curvas del diseño. Cada uno genera clases: bg-crema, text-carmesi, ease-suave... */
+@theme static {
+  --color-crema: #f2ede3;
+  --color-marfil: #fbf8f2;
+  --color-tinta: #17130e;
+  --color-carmesi: #a0172c;
+  --color-piedra: #6b6358;
+  --color-ceniza: #9c968b;
+  --color-linea: #e2dacb;
+
+  --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-rebote: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --ease-viaje: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Fuentes: las variables --fuente-* las crea Astro (ver astro.config.mjs). */
+@theme inline {
+  --font-titular: var(--fuente-titular);
+  --font-condensada: var(--fuente-condensada);
+  --font-texto: var(--fuente-texto);
+  --font-codigo: var(--fuente-codigo);
+}
+
+@layer base {
+  :root {
+    --foco: var(--color-carmesi);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Mientras corre la pantalla de inicio, la página no se desplaza por detrás. */
+  html[data-intro='activa'] {
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--color-crema);
+    color: var(--color-tinta);
+    font-family: var(--fuente-texto);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Ancho máximo y márgenes laterales que comparten todas las secciones. */
+@utility contenedor {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 3.5vw, 40px);
+}
+
+/* Título grande de sección. */
+@utility titular {
+  font-family: var(--fuente-titular);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.86;
+}
+
+/* Letra angosta para nombres, fechas y filtros. */
+@utility condensada {
+  font-family: var(--fuente-condensada);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+/* Cuadrícula suave para los espacios que aún no tienen imagen. */
+@utility cuadricula {
+  background-color: var(--color-marfil);
+  background-image:
+    linear-gradient(var(--color-linea) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-linea) 1px, transparent 1px);
+  background-size: 16px 16px;
+}

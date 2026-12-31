@@ -1,0 +1,15 @@
+---
+// Página que se muestra cuando la dirección no existe.
+import Boton from '@/componentes/base/Boton.astro';
+import TituloSeccion from '@/componentes/base/TituloSeccion.astro';
+import PlantillaBase from '@/plantillas/PlantillaBase.astro';
+---
+
+<PlantillaBase titulo="Página no encontrada | Javier Merino" indexar={false}>
+  <main id="contenido" class="contenedor flex min-h-svh flex-col items-start justify-center gap-7">
+    <h1 class="sr-only">Página no encontrada</h1>
+    <TituloSeccion etiqueta="p" lineas={['Aquí', 'no hay nada']} />
+    <p class="text-piedra">La dirección cambió o nunca existió.</p>
+    <Boton href="/">Volver al inicio</Boton>
+  </main>
+</PlantillaBase>

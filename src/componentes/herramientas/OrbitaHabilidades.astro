@@ -1,0 +1,117 @@
+---
+// Etiquetas del filtro "Skills": reemplazan a los logos y giran alrededor del número.
+// Animaciones: entran una tras otra, recorren un óvalo sin girar sobre sí mismas, flotan un poco y se pausan con el mouse encima.
+import { habilidades } from '@/datos/habilidades';
+import { fotogramasOrbita } from '@/utilidades/orbitaHabilidades';
+
+const SEGUNDOS_POR_VUELTA = 70;
+---
+
+<style is:inline set:html={fotogramasOrbita('orbita-habilidades')}></style>
+
+<ul class="orbita absolute inset-0" aria-label="Habilidades y prácticas" data-habilidades style={`--vuelta:${SEGUNDOS_POR_VUELTA}s`}>
+  {
+    habilidades.map((habilidad, i) => (
+      <li class="lugar absolute top-1/2 left-1/2" style={`--orden:${i};--retraso:${((-i / habilidades.length) * SEGUNDOS_POR_VUELTA).toFixed(2)}s`}>
+        <span class="etiqueta">{habilidad}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .orbita {
+    --radio-x: calc(50cqw - 86px);
+    --radio-y: calc(50cqw - 24px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0.25s;
+  }
+  /* Todas comparten el recorrido, pero cada una empieza en un punto distinto. */
+  .lugar {
+    animation: orbita-habilidades var(--vuelta) var(--retraso) linear infinite paused;
+  }
+
+  /* Vidrio translúcido, igual que las burbujas de los logos. */
+  .etiqueta {
+    display: block;
+    width: max-content;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.4);
+    backdrop-filter: blur(10px) saturate(140%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      0 0 0 1px rgb(23 19 14 / 0.08),
+      0 14px 26px -16px rgb(23 19 14 / 0.45);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    opacity: 0;
+    translate: -50% -50%;
+    scale: 0.9;
+    animation: flotar 3s calc(var(--orden) * -0.7s) ease-in-out infinite alternate paused;
+    transition:
+      opacity 0.2s,
+      scale 0.2s,
+      background-color 0.3s;
+  }
+
+  @keyframes flotar {
+    from {
+      transform: translateY(-2px);
+    }
+    to {
+      transform: translateY(2px);
+    }
+  }
+
+  :global([data-vista='skills']) .orbita {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  :global([data-vista='skills']) :is(.lugar, .etiqueta) {
+    animation-play-state: running;
+  }
+  :global([data-vista='skills']) .etiqueta {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 0.4s calc(0.1s + var(--orden) * 0.04s) var(--ease-suave),
+      scale 0.4s calc(0.1s + var(--orden) * 0.04s) var(--ease-suave),
+      background-color 0.3s;
+  }
+  :global([data-vista='skills']) .orbita:has(.etiqueta:hover) :is(.lugar, .etiqueta) {
+    animation-play-state: paused;
+  }
+  .etiqueta:hover {
+    background: rgb(255 255 255 / 0.85);
+  }
+
+  /* Celular: los textos largos van en dos líneas para dejar libre el número. */
+  @container (max-width: 480px) {
+    .orbita {
+      --radio-x: calc(50cqw - 42px);
+      --radio-y: calc(50cqw - 16px);
+    }
+    .etiqueta {
+      width: min-content;
+      padding: 5px 9px;
+      border-radius: 14px;
+      font-size: clamp(10.5px, 3.3cqw, 13px);
+      line-height: 1.15;
+    }
+  }
+
+  /* Con menos movimiento quedan repartidas en el óvalo, quietas. */
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-vista='skills']) :is(.lugar, .etiqueta) {
+      animation-play-state: paused;
+    }
+    .etiqueta,
+    :global([data-vista='skills']) .etiqueta {
+      transition: none;
+    }
+  }
+</style>

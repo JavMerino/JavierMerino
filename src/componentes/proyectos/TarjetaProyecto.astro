@@ -1,0 +1,71 @@
+---
+// Tarjeta de un proyecto: captura, estado, nombre, descripción, tecnologías, demo y GitHub.
+// Animación: está un poco girada y al pasar el mouse se endereza y se levanta.
+import Boton from '@/componentes/base/Boton.astro';
+import Icono from '@/componentes/base/Icono.astro';
+import ListaTecnologias from '@/componentes/base/ListaTecnologias.astro';
+import CapturaProyecto from './CapturaProyecto.astro';
+import type { Proyecto } from '@/tipos';
+
+interface Props {
+  proyecto: Proyecto;
+  /** Grados de inclinación en reposo. */
+  inclinacion: number;
+}
+
+const { proyecto, inclinacion } = Astro.props;
+const { nombre, ruta, estado, descripcion, tecnologias, imagenes, textoSinImagen, demo, codigo } = proyecto;
+---
+
+<article
+  class="tarjeta flex h-full flex-col rounded-md bg-white p-3 text-tinta [--foco:var(--color-carmesi)]"
+  style={`--inclinacion:${inclinacion}deg`}
+>
+  <CapturaProyecto imagenes={imagenes} textoSinImagen={textoSinImagen} />
+  <div class="flex flex-1 flex-col gap-3 px-2 pt-4.5 pb-2">
+    <p class="flex justify-between gap-3 font-codigo text-xs text-piedra">
+      <span>{ruta}</span>
+      <span class="text-right text-carmesi">{estado}</span>
+    </p>
+    <h3 class="condensada text-[40px] leading-[0.9]">{nombre}</h3>
+    <p class="text-[14.5px] leading-[1.55] text-piedra">{descripcion}</p>
+    <ListaTecnologias tecnologias={tecnologias} />
+    <div class="mt-auto flex flex-wrap gap-2 pt-1.5">
+      {
+        demo && (
+          <Boton href={demo} target="_blank" rel="noopener" aria-label={`Ver demo de ${nombre}`}>
+            Ver demo <Icono nombre="externo" />
+          </Boton>
+        )
+      }
+      {
+        codigo && (
+          <Boton href={codigo} variante="borde" target="_blank" rel="noopener" aria-label={`GitHub de ${nombre}`}>
+            <Icono nombre="github" tamano={16} /> GitHub
+          </Boton>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .tarjeta {
+    transform: rotate(var(--inclinacion));
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+    transition:
+      transform 0.3s var(--ease-suave),
+      box-shadow 0.3s var(--ease-suave);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tarjeta:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.65);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta {
+      transition: none;
+    }
+  }
+</style>

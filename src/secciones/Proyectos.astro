@@ -1,0 +1,69 @@
+---
+// Sección 01, "Proyectos": fondo rojo pintado con brocha y las tarjetas de proyectos.
+// Animación: al llegar con el scroll se pinta el fondo y luego aparecen los textos y las tarjetas.
+import Antetitulo from '@/componentes/base/Antetitulo.astro';
+import TituloSeccion from '@/componentes/base/TituloSeccion.astro';
+import FondoBrocha from '@/componentes/proyectos/FondoBrocha.astro';
+import TarjetaProyecto from '@/componentes/proyectos/TarjetaProyecto.astro';
+import { proyectos } from '@/datos/proyectos';
+
+const inclinaciones = [-1.2, 0.8, -0.6];
+---
+
+<section id="proyectos" aria-labelledby="titulo-proyectos" class="relative overflow-hidden text-white [--foco:#fff]" data-proyectos>
+  <FondoBrocha />
+  <div class="contenedor relative pt-24 pb-28">
+    <div class="aparece">
+      <Antetitulo tono="claro">01 / Proyectos destacados</Antetitulo>
+    </div>
+    <div class="aparece mt-4.5 mb-14 flex flex-wrap items-end justify-between gap-x-10 gap-y-6" style="--espera:.15s">
+      <TituloSeccion id="titulo-proyectos" lineas={['Hecho para', 'usarse']} tono="claro" />
+      <p class="max-w-[340px] text-base leading-relaxed text-white/85">
+        Tres proyectos donde hice frontend, backend o ambos.
+      </p>
+    </div>
+    <ul class="aparece grid gap-7 md:grid-cols-2 lg:grid-cols-3" style="--espera:.3s">
+      {
+        proyectos.map((proyecto, i) => (
+          <li>
+            <TarjetaProyecto proyecto={proyecto} inclinacion={inclinaciones[i % inclinaciones.length] ?? 0} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* El contenido sube y aparece después de que la brocha terminó de pintar. */
+  :global(.con-js) .aparece {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 0.6s var(--ease-suave),
+      translate 0.6s var(--ease-suave);
+  }
+  :global(.con-js) [data-pintado] .aparece {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: calc(1.05s + var(--espera, 0s));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.con-js) .aparece {
+      opacity: 1;
+      translate: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { alternarImagenes } from '@/animaciones/alternarImagenes';
+  import { alAparecer } from '@/animaciones/utilidades';
+
+  // Pinta la sección cuando ocupa el 30 % inferior de la pantalla.
+  const seccion = document.querySelector<HTMLElement>('[data-proyectos]');
+  if (seccion) alAparecer(seccion, () => (seccion.dataset.pintado = ''), '0px 0px -30% 0px');
+
+  document.querySelectorAll<HTMLElement>('[data-alternar]').forEach(alternarImagenes);
+</script>

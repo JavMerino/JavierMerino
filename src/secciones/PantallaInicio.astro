@@ -1,0 +1,27 @@
+---
+// Pantalla de entrada: partículas que forman "JAVIER MERINO", el punto rojo que busca su lugar
+// y la ruptura que deja ver el portafolio. La lógica está en src/animaciones/intro.
+---
+
+<div id="pantalla-inicio" aria-hidden="true" class="pantalla fixed inset-0 z-50 cursor-pointer bg-tinta">
+  <canvas class="block size-full"></canvas>
+</div>
+
+<style>
+  /* Oculta por defecto: solo se ve si el script del <head> la activó. */
+  .pantalla {
+    display: none;
+  }
+  :global(html[data-intro='activa']) .pantalla {
+    display: block;
+  }
+</style>
+
+<script>
+  import { terminarIntro } from '@/animaciones/intro/estado';
+  import { iniciarIntro } from '@/animaciones/intro/iniciarIntro';
+
+  // Si algo falla, la intro se cierra para no tapar el portafolio.
+  const pantalla = document.getElementById('pantalla-inicio');
+  if (pantalla) iniciarIntro(pantalla).catch(terminarIntro);
+</script>

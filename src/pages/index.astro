@@ -1,0 +1,38 @@
+---
+// Página principal: solo ordena las secciones. El contenido de cada una sale de src/datos.
+import CatalogoLogos from '@/componentes/base/CatalogoLogos.astro';
+import BarraNavegacion from '@/componentes/navegacion/BarraNavegacion.astro';
+import PieDePagina from '@/componentes/navegacion/PieDePagina.astro';
+import { mostrarSobreMi } from '@/datos/sobreMi';
+import PlantillaBase from '@/plantillas/PlantillaBase.astro';
+import Certificaciones from '@/secciones/Certificaciones.astro';
+import CintaTecnologias from '@/secciones/CintaTecnologias.astro';
+import Contacto from '@/secciones/Contacto.astro';
+import Herramientas from '@/secciones/Herramientas.astro';
+import Inicio from '@/secciones/Inicio.astro';
+import PantallaInicio from '@/secciones/PantallaInicio.astro';
+import Proyectos from '@/secciones/Proyectos.astro';
+import SobreMi from '@/secciones/SobreMi.astro';
+import Trayectoria from '@/secciones/Trayectoria.astro';
+---
+
+<PlantillaBase conIntro>
+  <PantallaInicio />
+  <CatalogoLogos />
+  <BarraNavegacion />
+  <main id="contenido" class="overflow-x-clip">
+    {/* Inicio y la franja de logos llenan juntos la pantalla, para que Proyectos no asome al entrar. */}
+    <div class="flex min-h-svh flex-col">
+      <Inicio />
+      <CintaTecnologias />
+    </div>
+    <Proyectos />
+    <Herramientas />
+    <Trayectoria />
+    <Certificaciones />
+    {/* Oculta por ahora: se activa con mostrarSobreMi en src/datos/sobreMi.ts. */}
+    {mostrarSobreMi && <SobreMi />}
+    <Contacto />
+  </main>
+  <PieDePagina />
+</PlantillaBase>

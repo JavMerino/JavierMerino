@@ -1,0 +1,73 @@
+---
+// Carrusel curvo de certificados: gira solo, sin parar, y la tarjeta del centro es la que se ve nítida.
+// La animación se calcula en src/utilidades/carruselCurvo.ts según la cantidad de tarjetas.
+// Solo se detiene si se navega con el teclado, para poder abrir los enlaces.
+import type { Certificacion } from '@/tipos';
+import { completarTarjetas, fotogramasCarrusel, SEGUNDOS_POR_TARJETA } from '@/utilidades/carruselCurvo';
+import TarjetaCertificacion from './TarjetaCertificacion.astro';
+
+interface Props {
+  certificaciones: Certificacion[];
+}
+
+const { certificaciones } = Astro.props;
+const tarjetas = completarTarjetas(certificaciones);
+const duracion = tarjetas.length * SEGUNDOS_POR_TARJETA;
+---
+
+<style is:inline set:html={fotogramasCarrusel('giro-carrusel', tarjetas.length)}></style>
+
+<ul class="carrusel relative h-[500px]" style={`--duracion:${duracion}s`} aria-label="Certificaciones">
+  {
+    tarjetas.map((certificacion, i) => {
+      const esCopia = i >= certificaciones.length;
+      return (
+        <li class:list={['tarjeta', esCopia && 'copia']} style={`--retraso:${-i * SEGUNDOS_POR_TARJETA}s`} inert={esCopia}>
+          <TarjetaCertificacion certificacion={certificacion} />
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .carrusel {
+    perspective: 1800px;
+    perspective-origin: 50% 40%;
+  }
+  /* Todas las tarjetas comparten el mismo giro, pero cada una empieza en un momento distinto. */
+  .tarjeta {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    width: min(340px, 84vw);
+    margin-left: calc(min(340px, 84vw) / -2);
+    backface-visibility: hidden;
+    will-change: transform;
+    animation: giro-carrusel var(--duracion) var(--retraso) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  .carrusel:has(:focus-visible) .tarjeta {
+    animation-play-state: paused;
+  }
+
+  /* Con menos movimiento: una fila normal que se desliza con el dedo o el mouse. */
+  @media (prefers-reduced-motion: reduce) {
+    .carrusel {
+      display: flex;
+      height: auto;
+      gap: 24px;
+      overflow-x: auto;
+      padding-block: 20px 48px;
+      perspective: none;
+    }
+    .tarjeta {
+      position: static;
+      flex-shrink: 0;
+      margin: 0;
+      animation: none;
+    }
+    .copia {
+      display: none;
+    }
+  }
+</style>

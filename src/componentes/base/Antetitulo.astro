@@ -1,0 +1,14 @@
+---
+// Texto pequeño con una línea delante que va sobre los títulos: "01 / Proyectos destacados".
+interface Props {
+  /** "claro" se usa sobre fondos rojos. */
+  tono?: 'oscuro' | 'claro';
+}
+
+const { tono = 'oscuro' } = Astro.props;
+---
+
+<p class:list={['flex items-center gap-3 font-codigo text-[13px]', tono === 'claro' ? 'text-white/85' : 'text-piedra']}>
+  <span aria-hidden="true" class:list={['h-px w-7', tono === 'claro' ? 'bg-white/70' : 'bg-tinta']}></span>
+  <slot />
+</p>
