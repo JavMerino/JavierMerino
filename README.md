@@ -31,7 +31,7 @@ src/
   plantillas/    esqueleto HTML común
   secciones/     bloques grandes de la página, en orden
   componentes/   piezas reutilizables
-  datos/         textos, enlaces y listas (lo que más vas a editar)
+  datos/         textos, enlaces y listas 
   animaciones/   lo que se mueve con JavaScript
   utilidades/    cálculos puros, sin tocar la página
   tipos/         forma que deben tener los datos
@@ -165,12 +165,6 @@ Si pones dos o más, se alternan solas.
 
 Las fotos de `experiencias.ts` (`foto.archivo`) y los certificados (`imagen`) se importan igual, pero reciben la imagen directamente.
 
-**Agregar un certificado:**
-
-```ts
-{ nombre: 'Nombre', entidad: 'Quién lo emite', anio: '2026', imagen: miCertificado, credencial: 'https://...' },
-```
-
 **Agregar una palabra gigante.** Escríbela en `palabrasInicio` (`perfil.ts`). Si usa una letra nueva, añade su ancho en `letrasPincel.ts`.
 
 **Cambiar un color.** Edita su valor en `src/estilos/global.css`. Si cambias el crema, cambia también `colorTema` en `seo.ts`.
@@ -182,10 +176,3 @@ Las fotos de `experiencias.ts` (`foto.archivo`) y los certificados (`imagen`) se
 - Si la persona pidió menos movimiento en su sistema, no hay intro ni animaciones.
 - Sin JavaScript, el contenido se sigue leyendo completo.
 
-## Antes de publicar
-
-- [ ] Si vuelves a mostrar "Sobre mí", escribir tus pasatiempos en `datos/sobreMi.ts`
-- [ ] Capturas de Campus UNP e Inventario
-- [ ] Enlace al repositorio de cada proyecto (ahora "Código" abre tu perfil de GitHub)
-- [ ] Copiar `.env.example` como `.env` y poner tu dominio en `SITIO_URL`
-- [ ] Revisar el CV de `public/cv/`: incluye tu teléfono y cualquiera podrá descargarlo
