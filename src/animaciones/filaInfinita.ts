@@ -22,8 +22,9 @@ export function repetirFila(fila: HTMLElement): void {
   const primero = originales[0];
   if (!primero) return;
   for (let i = 0; i < COPIAS_POR_LADO; i++) {
-    primero.before(...originales.map(copiar));
-    fila.append(...originales.map(copiar));
+    // De una en una y con insertBefore/appendChild: los tipos de Cloudflare cambian before() y append() y la compilación falla.
+    originales.forEach((el) => fila.insertBefore(copiar(el), primero));
+    originales.forEach((el) => fila.appendChild(copiar(el)));
   }
   const primeraCopia = fila.children[0] as HTMLElement;
 
