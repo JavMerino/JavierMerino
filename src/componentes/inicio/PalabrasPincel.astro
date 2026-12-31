@@ -29,6 +29,8 @@ const { palabras } = Astro.props;
       <g data-palabra class="palabra">
         {maquetarPalabra(palabra).map(({ letra, x, ancho, trazo, grosor, arco }, i) => (
           <g transform={arco}>
+            {/* Zona quieta e invisible que detecta el mouse: la letra se mueve, pero esta no. */}
+            <rect class="zona" x={x} y="-10" width={ancho} height={LIENZO.lineaBase + 14} fill="none" />
             <g class="salida" style={`--i:${i}`}>
               <mask id={`letra-${p}-${i}`} maskUnits="userSpaceOnUse" x={x - 60} y="-90" width={ancho + 120} height="350">
                 <path
@@ -70,14 +72,24 @@ const { palabras } = Astro.props;
       fill 0.25s;
   }
 
+  /* El mouse lo detecta la zona, no la letra. Si lo detectara la letra, al saltar se saldría del puntero,
+     volvería a su sitio y saltaría otra vez sin parar. */
+  .zona {
+    pointer-events: visibleFill;
+  }
+  .letra,
+  .palabra[data-estado='saliendo'] .zona {
+    pointer-events: none;
+  }
+
   /* Hover: la letra salta, se inclina (pares a la izquierda, impares a la derecha) y se pone negra. */
   @media (hover: hover) and (pointer: fine) {
-    .letra:hover {
+    .zona:hover + .salida .letra {
       translate: 0 -18px;
       rotate: 6deg;
       fill: var(--color-tinta);
     }
-    g:nth-child(odd) > .salida .letra:hover {
+    g:nth-child(odd) > .zona:hover + .salida .letra {
       rotate: -6deg;
     }
   }
@@ -122,9 +134,6 @@ const { palabras } = Astro.props;
   .salida {
     transform-box: fill-box;
     transform-origin: 50% 50%;
-  }
-  .palabra[data-estado='saliendo'] {
-    pointer-events: none;
   }
   .palabra[data-estado='saliendo'] .salida {
     animation: salir 0.35s calc(var(--i) * 0.03s) cubic-bezier(0.6, 0, 0.85, 0.35) forwards;
